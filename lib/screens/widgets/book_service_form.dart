@@ -14,7 +14,7 @@ class BookServiceForm extends StatefulWidget {
 }
 
 class _BookServiceFormState extends State<BookServiceForm> {
-  final GlobalKey _formKey = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
 
   String _dropdownVal1 = 'HairCut & Style';
 
@@ -51,6 +51,61 @@ class _BookServiceFormState extends State<BookServiceForm> {
   ];
 
   String _selectTime = '';
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _nameController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  String? _validateEmail(String? email) {
+    if (email == null || email.isEmpty) {
+      return '''Enter your email ''';
+    }
+    String emailPattern =
+        r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$';
+    if (!RegExp(emailPattern).hasMatch(email)) {
+      return 'Enter a valid email id';
+    }
+    return null;
+  }
+
+  String? _validatePhone(String? phone) {
+    if (phone == null || phone.isEmpty) {
+      return '''Enter phone number''';
+    }
+
+    return null;
+  }
+
+  String? _validateName(String? name) {
+    if (name == null || name.isEmpty) {
+      return '''Enter name''';
+    }
+
+    return null;
+  }
+
+  Future<void> _handleLogin() async {
+    if (_formKey.currentState!.validate()) {
+      try {
+        await Future.delayed(Duration(seconds: 2));
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Booking Success"),
+
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      } catch (e) {
+        print(e);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -214,6 +269,7 @@ class _BookServiceFormState extends State<BookServiceForm> {
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
+                  validator: (value) => _validateName(_nameController.text),
                   keyboardType: TextInputType.name,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
@@ -223,6 +279,7 @@ class _BookServiceFormState extends State<BookServiceForm> {
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
+                  validator: (value) => _validateEmail(_emailController.text),
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
@@ -232,7 +289,9 @@ class _BookServiceFormState extends State<BookServiceForm> {
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
+                  validator: (value) => _validatePhone(_phoneController.text),
                   keyboardType: TextInputType.numberWithOptions(),
+                  maxLength: 10,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
                     hint: Text("Phone Number"),
@@ -275,7 +334,7 @@ class _BookServiceFormState extends State<BookServiceForm> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: null,
+                    onPressed: _handleLogin,
                     child: Text("Confirm Booking"),
                   ),
                 ),
